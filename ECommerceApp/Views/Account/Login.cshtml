@@ -1,0 +1,124 @@
+﻿@model ECommerceApp.DTOs.LoginDTO
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-center">Login</h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="Login" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="form-group">
+                        <label asp-for="Email" class="control-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Password" class="control-label"></label>
+                        <input asp-for="Password" type="password" class="form-control" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label"></label>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-block">Login</button>
+                    </div>
+
+                    <div class="text-center">
+                        <a asp-action="ForgotPassword">Forgot your password?</a> |
+                        <a asp-action="Register">Register as a new user</a>
+                    </div>
+                </form>
+
+                @* OTP Login Section (commented for future implementation) *@
+                @*
+                <hr />
+                <h5 class="text-center">Or login with OTP</h5>
+                <div class="form-group">
+                    <label for="phoneNumber">Phone Number</label>
+                    <input type="text" id="phoneNumber" class="form-control" placeholder="Enter your phone number" />
+                </div>
+                <div class="form-group">
+                    <button type="button" id="sendOtpBtn" class="btn btn-outline-primary btn-block">Send OTP</button>
+                </div>
+                <div id="otpSection" style="display: none;">
+                    <div class="form-group">
+                        <label for="otpCode">OTP Code</label>
+                        <input type="text" id="otpCode" class="form-control" placeholder="Enter OTP" />
+                    </div>
+                    <div class="form-group">
+                        <button type="button" id="verifyOtpBtn" class="btn btn-primary btn-block">Verify OTP</button>
+                    </div>
+                </div>
+                *@
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    @* OTP Login Script (commented for future implementation) *@
+    @*
+    <script>
+        $(document).ready(function() {
+            $('#sendOtpBtn').click(function() {
+                var phoneNumber = $('#phoneNumber').val();
+                if (!phoneNumber) {
+                    alert('Please enter your phone number.');
+                    return;
+                }
+                
+                $.post('@Url.Action("SendOTP", "Account")', { phoneNumber: phoneNumber })
+                    .done(function(response) {
+                        if (response.success) {
+                            $('#otpSection').show();
+                            alert('OTP sent successfully!');
+                        } else {
+                            alert(response.message);
+                        }
+                    })
+                    .fail(function() {
+                        alert('Failed to send OTP. Please try again.');
+                    });
+            });
+            
+            $('#verifyOtpBtn').click(function() {
+                var phoneNumber = $('#phoneNumber').val();
+                var code = $('#otpCode').val();
+                
+                if (!phoneNumber || !code) {
+                    alert('Please enter both phone number and OTP.');
+                    return;
+                }
+                
+                $.post('@Url.Action("VerifyOTP", "Account")', { phoneNumber: phoneNumber, code: code })
+                    .done(function(response) {
+                        if (response.success) {
+                            window.location.href = response.redirectUrl;
+                        } else {
+                            alert(response.message);
+                        }
+                    })
+                    .fail(function() {
+                        alert('Failed to verify OTP. Please try again.');
+                    });
+            });
+        });
+    </script>
+    *@
+}

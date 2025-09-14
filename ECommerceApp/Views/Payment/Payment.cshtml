@@ -1,0 +1,52 @@
+﻿@model ECommerceApp.Models.Order
+
+@{
+    ViewData["Title"] = "Payment";
+}
+
+<div class="container">
+    <h2>Payment for Order #@Model.Id</h2>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Total Amount:</strong> $@Model.TotalAmount</p>
+                    <p><strong>Shipping Address:</strong> @Model.ShippingAddress, @Model.City, @Model.State @Model.ZipCode</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Payment Details</h5>
+                </div>
+                <div class="card-body">
+                    <form action="/Payment/VerifyPayment" method="POST">
+                        <input type="hidden" name="orderId" value="@Model.Id" />
+
+                        <script src="https://checkout.razorpay.com/v1/checkout.js"
+                                data-key="@ViewBag.RazorpayKey"
+                                data-amount="@(ViewBag.Amount * 100)"
+                                data-currency="@ViewBag.Currency"
+                                data-order_id="@ViewBag.RazorpayOrderId"
+                                data-buttontext="Pay Now"
+                                data-name="@ViewBag.Name"
+                                data-description="@ViewBag.Description"
+                                data-image="@ViewBag.Image"
+                                data-prefill.name="@Model.User.FirstName @Model.User.LastName"
+                                data-prefill.email="@Model.User.Email"
+                                data-theme.color="@ViewBag.Theme">
+                        </script>
+
+                        <input type="hidden" custom="Hidden Element" name="hidden">
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

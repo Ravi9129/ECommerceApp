@@ -1,0 +1,47 @@
+﻿@{
+    ViewData["Title"] = "Process Payment";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center">Process Payment</h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-center">Order #@ViewBag.OrderId</p>
+
+                    <div class="alert alert-info">
+                        <p class="text-center">This is a simulated payment process for demonstration purposes.</p>
+                        <p class="text-center">In a real application, you would integrate with a payment gateway like Razorpay.</p>
+                    </div>
+
+                    <form asp-action="ProcessPayment" method="post">
+                        <input type="hidden" name="orderId" value="@ViewBag.OrderId" />
+
+                        <div class="form-group mb-3">
+                            <label for="paymentMethod">Payment Method</label>
+                            <select class="form-control" id="paymentMethod" name="paymentMethod" required>
+                                <option value="">Select Payment Method</option>
+                                <option value="Credit Card">Credit Card</option>
+                                <option value="Debit Card">Debit Card</option>
+                                <option value="UPI">UPI</option>
+                                <option value="Net Banking">Net Banking</option>
+                                <option value="Wallet">Wallet</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <button type="submit" class="btn btn-primary btn-block">Simulate Payment</button>
+                        </div>
+                    </form>
+
+                    <div class="text-center">
+                        <a asp-controller="Orders" asp-action="Index" class="btn btn-outline-secondary">Back to Orders</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
