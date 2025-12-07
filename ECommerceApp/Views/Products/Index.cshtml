@@ -5,180 +5,761 @@
     ViewData["Title"] = "Products";
 }
 
-<div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Products</h2>
+<div class="container-fluid px-3 px-md-4">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4 py-3 border-bottom">
+        <div>
+            <h1 class="h3 fw-bold text-dark mb-1">All Products</h1>
+            <p class="text-muted mb-0">Discover amazing deals and latest products</p>
+        </div>
 
         @if (User.IsInRole("Admin") || User.IsInRole("Vendor"))
         {
-            <a asp-action="Create" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Add New Product
+            <a asp-action="Create" class="btn btn-primary px-4 py-2 fw-semibold">
+                <i class="fas fa-plus-circle me-2"></i> Add Product
             </a>
         }
     </div>
 
-    <!-- Search and Filter Section -->
-    <div class="row mb-4">
-        <div class="col-md-6">
-            <form asp-action="Index" method="get" class="d-flex">
-                <input type="text" name="searchTerm" class="form-control me-2" placeholder="Search products..." value="@ViewBag.SearchTerm" />
-                <button type="submit" class="btn btn-outline-primary">Search</button>
-            </form>
-        </div>
-        <div class="col-md-6">
-            <div class="d-flex flex-wrap">
-                <a asp-action="Index" class="btn btn-outline-secondary me-2 mb-2 @(ViewBag.CategoryId == null ? "active" : "")">All Categories</a>
-                @if (ViewBag.Categories != null)
-                {
-                    foreach (var category in ViewBag.Categories)
-                    {
-                        <a asp-action="Index" asp-route-categoryId="@category.Id"
-                           class="btn btn-outline-primary me-2 mb-2 @(ViewBag.CategoryId?.ToString() == category.Id.ToString() ? "active" : "")">
-                            @category.Name
-                        </a>
-                    }
-                }
-            </div>
-        </div>
-    </div>
+    <!-- Main Content Grid -->
+    <div class="row">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-2 mb-4">
+            <div class="filter-sidebar">
+                <!-- Search Box -->
+                <div class="mb-4">
+                    <form asp-action="Index" method="get">
+                        <div class="input-group input-group-sm">
+                            <input type="text" name="searchTerm" class="form-control border-end-0"
+                                   placeholder="Search products..." value="@ViewBag.SearchTerm" />
+                            <button type="submit" class="btn btn-outline-secondary border-start-0">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
 
-    <!-- Products Grid -->
-    @if (Model.Any())
-    {
-        <div class="row">
-            @foreach (var product in Model)
-            {
-                <div class="col-md-4 mb-4">
-                    <div class="card h-100 product-card">
-                        <img src="@product.ImageUrl" class="card-img-top product-image" alt="@product.Name">
-                        <div class="card-body">
-                            <h5 class="card-title">@product.Name</h5>
-                            <p class="card-text">@product.Description.Truncate(100)</p>
+                <!-- Categories Section with Scroll -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3 text-dark">Categories</h6>
+                    <div class="category-scroll-container">
+                        <div class="category-list">
+                            <a asp-action="Index"
+                               class="category-item @(ViewBag.CategoryId == null ? "active" : "")">
+                                <span class="category-name">All Categories</span>
+                                <span class="category-count">@(ViewBag.TotalProducts ?? 0)</span>
+                            </a>
 
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                @if (product.DiscountPrice.HasValue)
+                            @if (ViewBag.Categories != null)
+                            {
+                                foreach (var category in ViewBag.Categories)
                                 {
-                                    <div>
-                                        <span class="text-muted text-decoration-line-through">$@product.Price.ToString("N2")</span>
-                                        <span class="h5 text-danger">$@product.DiscountPrice.Value.ToString("N2")</span>
-                                    </div>
-                                }
-                                else
-                                {
-                                    <span class="h5">$@product.Price.ToString("N2")</span>
-                                }
-
-                                <span class="badge bg-info">In Stock: @product.StockQuantity</span>
-                            </div>
-
-                            <div class="d-grid gap-2">
-                                <a asp-action="Details" asp-route-id="@product.Id" class="btn btn-outline-primary">View Details</a>
-
-                                @if (User.Identity.IsAuthenticated)
-                                {
-                                    <button class="btn btn-primary add-to-cart-btn"
-                                            data-product-id="@product.Id"
-                                            data-product-name="@product.Name">
-                                        <i class="fas fa-shopping-cart"></i> Add to Cart
-                                    </button>
-                                }
-                                else
-                                {
-                                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary">
-                                        <i class="fas fa-shopping-cart"></i> Login to Purchase
+                                    <a asp-action="Index" asp-route-categoryId="@category.Id"
+                                       class="category-item @(ViewBag.CategoryId?.ToString() == category.Id.ToString() ? "active" : "")">
+                                        <span class="category-name">@category.Name</span>
+                                        <span class="category-count">@(category.Products?.Count ?? 0)</span>
                                     </a>
                                 }
-                            </div>
+                            }
+                        </div>
+                    </div>
+                </div>
 
-                            @if (User.IsInRole("Admin") || (User.IsInRole("Vendor") && product.VendorId == User.Identity.Name))
-                            {
-                                <div class="mt-3 pt-3 border-top">
-                                    <div class="btn-group w-100">
-                                        <a asp-action="Edit" asp-route-id="@product.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
-                                        <a asp-action="Delete" asp-route-id="@product.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                <!-- Quick Filters -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3 text-dark">Filters</h6>
+                    <div class="filter-options">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="inStockOnly">
+                            <label class="form-check-label small" for="inStockOnly">
+                                In Stock Only
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="discountedOnly">
+                            <label class="form-check-label small" for="discountedOnly">
+                                Discounted Items
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Price Range -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3 text-dark">Price Range</h6>
+                    <div class="price-filter">
+                        <input type="range" class="form-range" min="0" max="1000" value="1000" id="priceFilter">
+                        <div class="d-flex justify-content-between mt-2">
+                            <small class="text-muted">$0</small>
+                            <small class="text-muted">$<span id="maxPrice">1000</span></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <div class="col-lg-10">
+            <!-- Results Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="text-muted small">
+                        Showing <strong>@Model.Count()</strong> of <strong>@(ViewBag.TotalProducts ?? 0)</strong> products
+                    </span>
+                    @if (ViewBag.CategoryId != null)
+                    {
+                        <span class="badge bg-primary">@ViewBag.CurrentCategory</span>
+                    }
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-muted small me-2">Sort by:</span>
+                    <select class="form-select form-select-sm" style="width: auto;">
+                        <option>Featured</option>
+                        <option>Price: Low to High</option>
+                        <option>Price: High to Low</option>
+                        <option>Newest First</option>
+                        <option>Best Rated</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            @if (Model.Any())
+            {
+                <div class="row g-3">
+                    @foreach (var product in Model)
+                    {
+                        <div class="col-xl-3 col-lg-4 col-md-6">
+                            <div class="product-card">
+                                <div class="product-image-container">
+                                    <img src="@product.ImageUrl" class="product-image" alt="@product.Name">
+
+                                    <!-- Discount Badge -->
+                                    @if (product.DiscountPrice.HasValue)
+                                    {
+                                        <div class="discount-badge">
+                                            <span>@((int)((product.Price - product.DiscountPrice.Value) / product.Price * 100))% OFF</span>
+                                        </div>
+                                    }
+
+                                    <!-- Quick Actions -->
+                                    <div class="product-actions">
+                                        <button class="btn-action wishlist-btn" data-product-id="@product.Id">
+                                            <i class="far fa-heart"></i>
+                                        </button>
+                                        <button class="btn-action quick-view-btn" data-product-id="@product.Id">
+                                            <i class="far fa-eye"></i>
+                                        </button>
                                     </div>
+
+                                    <!-- Stock Status -->
+                                    @if (product.StockQuantity <= 0)
+                                    {
+                                        <div class="out-of-stock-overlay">
+                                            <span>Out of Stock</span>
+                                        </div>
+                                    }
                                 </div>
+
+                                <div class="product-info">
+                                    <div class="product-category">@product.Category?.Name</div>
+                                    <h3 class="product-title">@product.Name</h3>
+                                    <p class="product-description">@product.Description.Truncate(80)</p>
+
+                                    <!-- Rating -->
+                                    <div class="product-rating">
+                                        <div class="stars">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star-half-alt"></i>
+                                        </div>
+                                        <span class="rating-count">(4.5)</span>
+                                    </div>
+
+                                    <!-- Price -->
+                                    <div class="product-price">
+                                        @if (product.DiscountPrice.HasValue)
+                                        {
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="current-price">$@product.DiscountPrice.Value.ToString("N2")</span>
+                                                <span class="original-price">$@product.Price.ToString("N2")</span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="current-price">$@product.Price.ToString("N2")</span>
+                                        }
+                                    </div>
+
+                                    <!-- Stock Info -->
+                                    <div class="stock-info">
+                                        @if (product.StockQuantity > 0)
+                                        {
+                                            <span class="in-stock">
+                                                <i class="fas fa-check-circle"></i>
+                                                @product.StockQuantity left
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="out-of-stock">
+                                                <i class="fas fa-times-circle"></i>
+                                                Out of stock
+                                            </span>
+                                        }
+                                    </div>
+
+                                    <!-- Action Buttons -->
+                                    <div class="product-actions-bottom">
+                                        @if (User.Identity.IsAuthenticated)
+                                        {
+                                            <button class="btn-add-to-cart @(product.StockQuantity <= 0 ? "disabled" : "")"
+                                                    data-product-id="@product.Id"
+                                                    data-product-name="@product.Name"
+                                                    @(product.StockQuantity <= 0 ? "disabled" : "")>
+                                                <i class="fas fa-shopping-cart"></i>
+                                                @(product.StockQuantity <= 0 ? "Out of Stock" : "Add to Cart")
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <a asp-area="Identity" asp-page="/Account/Login" class="btn-add-to-cart">
+                                                <i class="fas fa-shopping-cart"></i> Login to Buy
+                                            </a>
+                                        }
+                                    </div>
+
+                                    <!-- Admin/Vendor Actions -->
+                                    @if (User.IsInRole("Admin") || (User.IsInRole("Vendor") && product.VendorId == User.Identity.Name))
+                                    {
+                                        <div class="admin-actions">
+                                            <a asp-action="Edit" asp-route-id="@product.Id" class="btn-edit">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@product.Id" class="btn-delete">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </a>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Pagination -->
+                @if (ViewBag.TotalPages > 1)
+                {
+                    <div class="d-flex justify-content-center mt-5">
+                        <nav aria-label="Product pagination">
+                            <ul class="pagination">
+                                <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                                    <a class="page-link" asp-action="Index"
+                                       asp-route-page="@(ViewBag.CurrentPage - 1)"
+                                       asp-route-categoryId="@ViewBag.CategoryId"
+                                       asp-route-searchTerm="@ViewBag.SearchTerm">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </a>
+                                </li>
+
+                                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                                {
+                                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                        <a class="page-link" asp-action="Index"
+                                           asp-route-page="@i"
+                                           asp-route-categoryId="@ViewBag.CategoryId"
+                                           asp-route-searchTerm="@ViewBag.SearchTerm">@i</a>
+                                    </li>
+                                }
+
+                                <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                                    <a class="page-link" asp-action="Index"
+                                       asp-route-page="@(ViewBag.CurrentPage + 1)"
+                                       asp-route-categoryId="@ViewBag.CategoryId"
+                                       asp-route-searchTerm="@ViewBag.SearchTerm">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                }
+            }
+            else
+            {
+                <!-- Empty State -->
+                <div class="text-center py-5">
+                    <div class="empty-state">
+                        <i class="fas fa-search fa-4x text-muted mb-4"></i>
+                        <h4 class="text-dark mb-3">No products found</h4>
+                        <p class="text-muted mb-4">
+                            @(!string.IsNullOrEmpty(ViewBag.SearchTerm) ?
+                                                    $"No products match your search for '{ViewBag.SearchTerm}'" :
+                                                    "There are no products available at the moment.")
+                    </p>
+                    <div class="d-flex justify-content-center gap-2">
+                        @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+                            {
+                                <a asp-action="Index" class="btn btn-primary">View All Products</a>
+                            }
+                            @if (User.IsInRole("Admin") || User.IsInRole("Vendor"))
+                            {
+                                <a asp-action="Create" class="btn btn-success">Add First Product</a>
                             }
                         </div>
                     </div>
                 </div>
             }
         </div>
+    </div>
+</div>
 
-        <!-- Pagination (optional) -->
-        @if (ViewBag.TotalPages > 1)
-        {
-            <nav aria-label="Product pagination">
-                <ul class="pagination justify-content-center">
-                    @for (int i = 1; i <= ViewBag.TotalPages; i++)
-                    {
-                        <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
-                            <a class="page-link" asp-action="Index"
-                               asp-route-page="@i"
-                               asp-route-categoryId="@ViewBag.CategoryId"
-                               asp-route-searchTerm="@ViewBag.SearchTerm">@i</a>
-                        </li>
-                    }
-                </ul>
-            </nav>
+<style>
+    /* Main Layout */
+    .container-fluid {
+        max-width: 1400px;
+    }
+
+    /* Filter Sidebar */
+    .filter-sidebar {
+        position: sticky;
+        top: 20px;
+        background: #fff;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .category-scroll-container {
+        max-height: 400px;
+        overflow-y: auto;
+        border: 1px solid #e8e8e8;
+        border-radius: 8px;
+        padding: 0.5rem;
+    }
+
+    .category-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .category-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        text-decoration: none;
+        color: #333;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: left;
+    }
+
+        .category-item:hover {
+            background-color: #f8f9fa;
+            color: #007bff;
+        }
+
+        .category-item.active {
+            background-color: #007bff;
+            color: white;
+        }
+
+    .category-name {
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .category-count {
+        font-size: 0.8rem;
+        background: rgba(0,0,0,0.1);
+        padding: 0.2rem 0.5rem;
+        border-radius: 12px;
+        min-width: 30px;
+        text-align: center;
+    }
+
+    .category-item.active .category-count {
+        background: rgba(255,255,255,0.3);
+    }
+
+    /* Product Cards */
+    .product-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        overflow: hidden;
+        height: 100%;
+        border: 1px solid #f0f0f0;
+    }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+    .product-image-container {
+        position: relative;
+        height: 220px;
+        overflow: hidden;
+        background: #f8f9fa;
+    }
+
+    .product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .product-card:hover .product-image {
+        transform: scale(1.05);
+    }
+
+    .discount-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #ff4444;
+        color: white;
+        padding: 0.3rem 0.6rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .product-actions {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .product-card:hover .product-actions {
+        opacity: 1;
+    }
+
+    .btn-action {
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 50%;
+        background: white;
+        color: #666;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+        .btn-action:hover {
+            background: #007bff;
+            color: white;
+            transform: scale(1.1);
+        }
+
+    .out-of-stock-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255,255,255,0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        color: #666;
+    }
+
+    .product-info {
+        padding: 1.25rem;
+    }
+
+    .product-category {
+        font-size: 0.75rem;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+
+    .product-title {
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.3;
+        margin-bottom: 0.5rem;
+        color: #1a1a1a;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .product-description {
+        font-size: 0.85rem;
+        color: #666;
+        line-height: 1.4;
+        margin-bottom: 1rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .product-rating {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .stars {
+        color: #ffc107;
+        font-size: 0.8rem;
+    }
+
+    .rating-count {
+        font-size: 0.8rem;
+        color: #666;
+    }
+
+    .product-price {
+        margin-bottom: 1rem;
+    }
+
+    .current-price {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1a1a1a;
+    }
+
+    .original-price {
+        font-size: 0.9rem;
+        color: #999;
+        text-decoration: line-through;
+    }
+
+    .stock-info {
+        margin-bottom: 1rem;
+    }
+
+    .in-stock {
+        font-size: 0.8rem;
+        color: #28a745;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .out-of-stock {
+        font-size: 0.8rem;
+        color: #dc3545;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .product-actions-bottom {
+        margin-bottom: 1rem;
+    }
+
+    .btn-add-to-cart {
+        width: 100%;
+        padding: 0.75rem;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+        .btn-add-to-cart:hover:not(.disabled) {
+            background: #0056b3;
+            transform: translateY(-1px);
+            color: white;
+        }
+
+        .btn-add-to-cart.disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+    .admin-actions {
+        display: flex;
+        gap: 0.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e8e8e8;
+    }
+
+    .btn-edit, .btn-delete {
+        flex: 1;
+        padding: 0.5rem;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        transition: all 0.2s ease;
+    }
+
+    .btn-edit {
+        background: #f8f9fa;
+        color: #666;
+        border: 1px solid #ddd;
+    }
+
+        .btn-edit:hover {
+            background: #e9ecef;
+            color: #333;
+        }
+
+    .btn-delete {
+        background: #fff5f5;
+        color: #dc3545;
+        border: 1px solid #f5c6cb;
+    }
+
+        .btn-delete:hover {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+    /* Pagination */
+    .pagination .page-item.active .page-link {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    /* Scrollbar Styling */
+    .category-scroll-container::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .category-scroll-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+
+    .category-scroll-container::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 4px;
+    }
+
+        .category-scroll-container::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .filter-sidebar {
+            position: relative;
+            top: 0;
+            margin-bottom: 1rem;
+        }
+
+        .product-image-container {
+            height: 180px;
+        }
+
+        .category-scroll-container {
+            max-height: 200px;
         }
     }
-    else
-    {
-        <div class="alert alert-info text-center">
-            <h4>No products found</h4>
-            <p>
-                @(!string.IsNullOrEmpty(ViewBag.SearchTerm) ?
-                            $"No products match your search for '{ViewBag.SearchTerm}'" :
-                            "There are no products available at the moment.")
-        </p>
-
-        @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
-            {
-                <a asp-action="Index" class="btn btn-primary mt-2">View All Products</a>
-            }
-
-            @if (User.IsInRole("Admin") || User.IsInRole("Vendor"))
-            {
-                <a asp-action="Create" class="btn btn-success mt-2 ms-2">Add First Product</a>
-            }
-        </div>
-    }
-</div>
+</style>
 
 @section Scripts {
     <script>
         $(document).ready(function() {
-            $('.add-to-cart-btn').click(function() {
+            // Add to cart functionality
+            $('.btn-add-to-cart').click(function(e) {
+                e.preventDefault();
                 var productId = $(this).data('product-id');
                 var productName = $(this).data('product-name');
+                var $btn = $(this);
+
+                if ($btn.hasClass('disabled')) return;
+
+                // Add loading state
+                var originalText = $btn.html();
+                $btn.html('<i class="fas fa-spinner fa-spin"></i>');
+                $btn.prop('disabled', true);
 
                 $.post('/Cart/AddToCart', {
                     productId: productId,
                     quantity: 1
                 }, function(response) {
-                    // Show success message
-                    showToast('Success', productName + ' added to cart successfully!', 'success');
+                    showNotification('success', '✓ ' + productName + ' added to cart!');
 
-                    // Update cart count
+                    // Reset button after delay
+                    setTimeout(() => {
+                        $btn.html(originalText);
+                        $btn.prop('disabled', false);
+                    }, 1000);
+
                     updateCartCount();
                 }).fail(function() {
-                    showToast('Error', 'Failed to add product to cart. Please try again.', 'error');
+                    showNotification('error', '❌ Error adding product to cart');
+                    $btn.html(originalText);
+                    $btn.prop('disabled', false);
                 });
             });
+
+            // Wishlist functionality
+            $('.wishlist-btn').click(function(e) {
+                e.preventDefault();
+                var $btn = $(this);
+                $btn.find('i').toggleClass('far fas text-danger');
+                showNotification('success', '❤️ Added to wishlist!');
+            });
+
+            // Price filter
+            $('#priceFilter').on('input', function() {
+                $('#maxPrice').text($(this).val());
+            });
+
+            function showNotification(type, message) {
+                // Create toast notification
+                var toast = $(`
+                    <div class="toast align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0 position-fixed bottom-0 end-0 m-3" style="z-index: 1060;">
+                        <div class="d-flex">
+                            <div class="toast-body">${message}</div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                        </div>
+                    </div>
+                `);
+
+                $('body').append(toast);
+                var bsToast = new bootstrap.Toast(toast[0]);
+                bsToast.show();
+
+                toast.on('hidden.bs.toast', function () {
+                    toast.remove();
+                });
+            }
 
             function updateCartCount() {
                 $.get('/Cart/GetCartItemCount', function(count) {
                     $('.cart-count').text(count);
                 });
-            }
-
-            function showToast(title, message, type) {
-                // Simple toast notification
-                alert(title + ': ' + message);
-
-                // For a better toast, you can use a library like Toastr.js
-                // toastr[type](message, title);
             }
         });
     </script>

@@ -5,95 +5,548 @@
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center mb-4">
-    <h1 class="display-4">Welcome to Our E-Commerce Store</h1>
-    <p class="lead">Discover amazing products at great prices!</p>
-</div>
-
-@if (ViewBag.Categories != null)
-{
-    <div class="row mb-4">
-        <div class="col-12">
-            <h3>Shop by Category</h3>
-            <div class="d-flex flex-wrap">
-                @foreach (var category in ViewBag.Categories)
-                {
-                    <a href="@Url.Action("Index", "Products", new { categoryId = category.Id })"
-                       class="btn btn-outline-primary m-2">
-                        @category.Name
-                    </a>
-                }
-            </div>
-        </div>
-    </div>
-}
-
-<h3>Featured Products</h3>
-<hr />
-
-<div class="row">
-    @foreach (var product in Model)
-    {
-        <div class="col-md-3 mb-4">
-            <div class="card h-100 product-card">
-                <img src="@product.ImageUrl" class="card-img-top product-image" alt="@product.Name">
-                <div class="card-body">
-                    <h5 class="card-title">@product.Name</h5>
-                    <p class="card-text">@product.Description.Truncate(100)</p>
-                    <div class="d-flex justify-content-between align-items-center">
-                        @if (product.DiscountPrice.HasValue)
-                        {
-                            <div>
-                                <span class="text-muted text-decoration-line-through">$@product.Price.ToString("N2")</span>
-                                <span class="h5 text-danger">$@product.DiscountPrice.Value.ToString("N2")</span>
-                            </div>
-                        }
-                        else
-                        {
-                            <span class="h5">$@product.Price.ToString("N2")</span>
-                        }
+<!-- Hero Section - Amazon Style -->
+<section class="hero-section mb-4">
+    <div class="container-fluid px-0">
+        <div class="row g-0">
+            <!-- Hero Carousel -->
+            <div class="col-lg-9">
+                <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-indicators">
+                        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+                        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+                        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
                     </div>
-                    <div class="mt-3">
-                        <a href="@Url.Action("Details", "Products", new { id = product.Id })" class="btn btn-outline-primary btn-sm w-100 mb-2">View Details</a>
-                        <button class="btn btn-primary btn-sm w-100 add-to-cart-btn"
-                                data-product-id="@product.Id"
-                                data-product-name="@product.Name">
-                            Add to Cart
-                        </button>
+                    <div class="carousel-inner">
+                        <div class="carousel-item active">
+                            <img src="https://images.unsplash.com/photo-1607082350899-7e105aa886ae?w=1200&h=400&fit=crop"
+                                 class="d-block w-100 hero-slide" alt="Electronics Sale">
+                            <div class="carousel-caption d-none d-md-block">
+                                <h3>Electronics Mega Sale</h3>
+                                <p>Up to 50% off on smartphones & laptops</p>
+                            </div>
+                        </div>
+                        <div class="carousel-item">
+                            <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&h=400&fit=crop"
+                                 class="d-block w-100 hero-slide" alt="Fashion Sale">
+                            <div class="carousel-caption d-none d-md-block">
+                                <h3>Fashion Festival</h3>
+                                <p>Latest trends in clothing & accessories</p>
+                            </div>
+                        </div>
+                        <div class="carousel-item">
+                            <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=1200&h=400&fit=crop"
+                                 class="d-block w-100 hero-slide" alt="Home Decor">
+                            <div class="carousel-caption d-none d-md-block">
+                                <h3>Home Makeover</h3>
+                                <p>Refresh your space with our collection</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Links Sidebar -->
+            <div class="col-lg-3">
+                <div class="quick-links-sidebar bg-light h-100 p-3">
+                    <h6 class="fw-bold mb-3">Quick Links</h6>
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("Index", "Products", new { categoryId = ViewBag.SmartphonesId })" class="btn btn-outline-dark btn-sm text-start">
+                            <i class="fas fa-mobile-alt me-2"></i>Smartphones
+                        </a>
+                        <a href="@Url.Action("Index", "Products", new { categoryId = ViewBag.LaptopsId })" class="btn btn-outline-dark btn-sm text-start">
+                            <i class="fas fa-laptop me-2"></i>Laptops
+                        </a>
+                        <a href="@Url.Action("Index", "Products", new { categoryId = ViewBag.MensClothingId })" class="btn btn-outline-dark btn-sm text-start">
+                            <i class="fas fa-tshirt me-2"></i>Men's Fashion
+                        </a>
+                        <a href="@Url.Action("Index", "Products", new { categoryId = ViewBag.WomensClothingId })" class="btn btn-outline-dark btn-sm text-start">
+                            <i class="fas fa-female me-2"></i>Women's Fashion
+                        </a>
+                        <a href="@Url.Action("Index", "Products", new { categoryId = ViewBag.HomeAppliancesId })" class="btn btn-outline-dark btn-sm text-start">
+                            <i class="fas fa-home me-2"></i>Home Appliances
+                        </a>
+                    </div>
+
+                    <div class="mt-4 p-3 bg-white rounded shadow-sm">
+                        <h6 class="fw-bold mb-2">Today's Deal</h6>
+                        <div class="deal-item">
+                            <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=80&h=80&fit=crop"
+                                 alt="Deal" class="rounded me-2" style="width: 60px; height: 60px; object-fit: cover;">
+                            <div>
+                                <small class="fw-bold d-block">Wireless Headphones</small>
+                                <span class="text-danger fw-bold">$79.99</span>
+                                <small class="text-muted text-decoration-line-through d-block">$129.99</small>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    }
-</div>
-
-@if (!Model.Any())
-{
-    <div class="alert alert-info">
-        No featured products available at the moment. <a asp-controller="Products" asp-action="Index">Browse all products</a>
     </div>
+</section>
+
+<!-- Categories Section -->
+@if (ViewBag.Categories != null)
+{
+    <section class="categories-section mb-5">
+        <div class="container">
+            <div class="section-header d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="section-title fw-bold mb-1">Shop by Category</h2>
+                    <p class="section-subtitle text-muted mb-0">Browse our popular categories</p>
+                </div>
+                <a href="@Url.Action("Index", "Products")" class="btn btn-outline-primary btn-sm view-all-btn">
+                    View All <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            @{
+                var categories = ViewBag.Categories as List<ECommerceApp.Models.Category>;
+                var topCategories = categories?.Take(8).ToList();
+            }
+
+            @if (topCategories != null)
+            {
+                <div class="row g-3">
+                    @foreach (var category in topCategories)
+                    {
+                        <div class="col-6 col-md-3">
+                            <a href="@Url.Action("Index", "Products", new { categoryId = category.Id })"
+                               class="category-card text-decoration-none">
+                                <div class="card border-0 shadow-sm h-100 category-card-inner">
+                                    <div class="category-image-container">
+                                        <img src="@category.ImageUrl" alt="@category.Name" class="category-image">
+                                    </div>
+                                    <div class="card-body text-center p-3">
+                                        <h6 class="category-name fw-semibold mb-1">@category.Name</h6>
+                                        <small class="text-muted">
+                                            @{
+                                                // Get actual product count from database
+                                                var productCount = category.Products?.Count ?? 0;
+                                            }
+                                            @productCount products
+                                        </small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </section>
 }
+
+<!-- Deals of the Day Section -->
+<section class="deals-section mb-5">
+    <div class="container">
+        <div class="section-header d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex align-items-center">
+                <h2 class="section-title fw-bold mb-0 me-3">Deals of the Day</h2>
+                <div class="deal-timer bg-danger text-white px-3 py-1 rounded">
+                    <small class="fw-bold">
+                        <i class="fas fa-clock me-1"></i>
+                        <span id="deal-hours">05</span>:<span id="deal-minutes">43</span>:<span id="deal-seconds">12</span>
+                    </small>
+                </div>
+            </div>
+            <a href="@Url.Action("Index", "Products")" class="btn btn-outline-danger btn-sm">
+                View All Deals <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-3">
+            @foreach (var product in Model.Take(4))
+            {
+                <div class="col-6 col-md-3">
+                    <div class="card deal-card border-0 h-100">
+                        <div class="deal-badge position-absolute top-0 start-0 m-2">
+                            <span class="badge bg-danger">Limited Deal</span>
+                        </div>
+                        <img src="@product.ImageUrl" class="card-img-top deal-image" alt="@product.Name">
+                        <div class="card-body p-3">
+                            <h6 class="deal-product-title fw-semibold mb-2">@product.Name.Truncate(50)</h6>
+                            <div class="deal-price mb-2">
+                                @if (product.DiscountPrice.HasValue)
+                                {
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="h6 text-danger mb-0 fw-bold">$@product.DiscountPrice.Value.ToString("N2")</span>
+                                        <span class="text-muted text-decoration-line-through small">$@product.Price.ToString("N2")</span>
+                                    </div>
+                                }
+                            </div>
+                            <button class="btn btn-warning btn-sm w-100 add-to-cart-btn fw-bold"
+                                    data-product-id="@product.Id"
+                                    data-product-name="@product.Name">
+                                <i class="fas fa-bolt me-1"></i>Shop Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products Section -->
+<section class="featured-products-section mb-5">
+    <div class="container">
+        <div class="section-header d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="section-title fw-bold mb-1">Featured Products</h2>
+                <p class="section-subtitle text-muted mb-0">Popular items customers love</p>
+            </div>
+            <a href="@Url.Action("Index", "Products")" class="btn btn-outline-primary btn-sm">
+                View All <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="row g-3">
+                @foreach (var product in Model)
+                {
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <div class="card product-card border-0 h-100">
+                            <div class="product-image-container position-relative">
+                                <img src="@product.ImageUrl" class="product-image" alt="@product.Name">
+                                @if (product.DiscountPrice.HasValue)
+                                {
+                                    <div class="discount-badge position-absolute top-0 start-0 m-2">
+                                        <span class="badge bg-danger">@((int)((product.Price - product.DiscountPrice.Value) / product.Price * 100))% OFF</span>
+                                    </div>
+                                }
+                                <div class="product-actions position-absolute top-0 end-0 m-2">
+                                    <button class="btn btn-light btn-sm rounded-circle wishlist-btn"
+                                            data-product-id="@product.Id">
+                                        <i class="far fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="card-body p-3">
+                                <h6 class="product-title fw-semibold mb-2">@product.Name.Truncate(60)</h6>
+
+                                <div class="product-rating mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <div class="stars text-warning">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star-half-alt"></i>
+                                        </div>
+                                        <small class="text-muted ms-1">(128)</small>
+                                    </div>
+                                </div>
+
+                                <div class="product-price mb-3">
+                                    @if (product.DiscountPrice.HasValue)
+                                    {
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="h6 text-danger mb-0 fw-bold">$@product.DiscountPrice.Value.ToString("N2")</span>
+                                            <span class="text-muted text-decoration-line-through small">$@product.Price.ToString("N2")</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="h6 text-dark mb-0 fw-bold">$@product.Price.ToString("N2")</span>
+                                    }
+                                </div>
+
+                                <div class="product-actions-bottom">
+                                    <button class="btn btn-primary w-100 add-to-cart-btn mb-2"
+                                            data-product-id="@product.Id"
+                                            data-product-name="@product.Name">
+                                        <i class="fas fa-shopping-cart me-2"></i>Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<style>
+    /* Hero Section - Amazon Style */
+    .hero-section {
+        background: #fff;
+    }
+
+    .hero-slide {
+        height: 300px;
+        object-fit: cover;
+    }
+
+    .carousel-caption {
+        background: rgba(0,0,0,0.5);
+        border-radius: 8px;
+        padding: 1rem;
+    }
+
+    .quick-links-sidebar {
+        border-left: 1px solid #dee2e6;
+        min-height: 300px;
+    }
+
+    .deal-item {
+        display: flex;
+        align-items: center;
+    }
+
+    /* Categories */
+    .category-card-inner {
+        transition: all 0.3s ease;
+        border: 1px solid #e0e0e0 !important;
+    }
+
+    .category-card:hover .category-card-inner {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+        border-color: #007bff !important;
+    }
+
+    .category-image-container {
+        height: 100px;
+        overflow: hidden;
+        background: #f8f9fa;
+    }
+
+    .category-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .category-card:hover .category-image {
+        transform: scale(1.05);
+    }
+
+    .category-name {
+        color: #333;
+        font-size: 0.9rem;
+    }
+
+    /* Deals Section */
+    .deals-section {
+        background: linear-gradient(135deg, #fff5f5 0%, #fff 100%);
+        padding: 2rem 0;
+        border-radius: 12px;
+    }
+
+    .deal-timer {
+        font-size: 0.8rem;
+    }
+
+    .deal-card {
+        transition: all 0.3s ease;
+        border: 1px solid #ffcdd2 !important;
+    }
+
+        .deal-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(255,0,0,0.1);
+        }
+
+    .deal-image {
+        height: 150px;
+        object-fit: cover;
+    }
+
+    .deal-product-title {
+        font-size: 0.85rem;
+        line-height: 1.3;
+    }
+
+    /* Products */
+    .product-card {
+        transition: all 0.3s ease;
+        border: 1px solid #e0e0e0 !important;
+    }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+    .product-image-container {
+        height: 180px;
+        overflow: hidden;
+        background: #f8f9fa;
+    }
+
+    .product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .product-card:hover .product-image {
+        transform: scale(1.05);
+    }
+
+    .discount-badge .badge {
+        font-size: 0.7rem;
+        padding: 0.3rem 0.5rem;
+    }
+
+    .product-title {
+        font-size: 0.9rem;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .stars {
+        font-size: 0.7rem;
+    }
+
+    .add-to-cart-btn {
+        transition: all 0.3s ease;
+        font-size: 0.8rem;
+    }
+
+        .add-to-cart-btn:hover {
+            transform: translateY(-1px);
+        }
+
+    /* Sections */
+    .section-title {
+        font-size: 1.5rem;
+        color: #1a1a1a;
+    }
+
+    .section-subtitle {
+        font-size: 0.9rem;
+    }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .hero-slide {
+            height: 200px;
+        }
+
+        .quick-links-sidebar {
+            border-left: none;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .category-image-container {
+            height: 80px;
+        }
+
+        .product-image-container {
+            height: 150px;
+        }
+
+        .deal-image {
+            height: 120px;
+        }
+    }
+</style>
 
 @section Scripts {
     <script>
         $(document).ready(function() {
-            $('.add-to-cart-btn').click(function() {
+            // Deal countdown timer
+            function updateDealTimer() {
+                const now = new Date();
+                const endOfDay = new Date();
+                endOfDay.setHours(23, 59, 59, 999);
+
+                const diff = endOfDay - now;
+
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                $('#deal-hours').text(hours.toString().padStart(2, '0'));
+                $('#deal-minutes').text(minutes.toString().padStart(2, '0'));
+                $('#deal-seconds').text(seconds.toString().padStart(2, '0'));
+            }
+
+            setInterval(updateDealTimer, 1000);
+            updateDealTimer();
+
+            // Add to cart functionality
+            $('.add-to-cart-btn').click(function(e) {
+                e.preventDefault();
                 var productId = $(this).data('product-id');
                 var productName = $(this).data('product-name');
+                var $btn = $(this);
+
+                // Add loading state
+                var originalText = $btn.html();
+                $btn.html('<i class="fas fa-spinner fa-spin me-2"></i>');
+                $btn.prop('disabled', true);
 
                 $.post('/Cart/AddToCart', {
                     productId: productId,
                     quantity: 1
                 }, function(response) {
-                    // Show success message
-                    alert(productName + ' added to cart successfully!');
+                    // Show success notification
+                    showNotification('✓ ' + productName + ' added to cart!', 'success');
+
+                    // Reset button after delay
+                    setTimeout(() => {
+                        $btn.html(originalText);
+                        $btn.prop('disabled', false);
+                    }, 1000);
 
                     // Update cart count
                     updateCartCount();
                 }).fail(function() {
-                    alert('Error adding product to cart. Please try again.');
+                    showNotification('❌ Error adding product to cart', 'error');
+                    $btn.html(originalText);
+                    $btn.prop('disabled', false);
                 });
             });
+
+            // Wishlist functionality
+            $('.wishlist-btn').click(function(e) {
+                e.preventDefault();
+                var $btn = $(this);
+                $btn.find('i').toggleClass('far fas text-danger');
+                showNotification('❤️ Added to wishlist!', 'success');
+            });
+
+            function showNotification(message, type) {
+                // Create notification element
+                var bgColor = type === 'success' ? 'bg-success' : 'bg-danger';
+                var notification = $(`
+                    <div class="position-fixed top-0 end-0 m-3" style="z-index: 1050;">
+                        <div class="toast align-items-center text-white ${bgColor} border-0" role="alert">
+                            <div class="d-flex">
+                                <div class="toast-body">${message}</div>
+                                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                            </div>
+                        </div>
+                    </div>
+                `);
+
+                $('body').append(notification);
+                var toast = new bootstrap.Toast(notification.find('.toast')[0]);
+                toast.show();
+
+                // Remove after hide
+                notification.find('.toast').on('hidden.bs.toast', function () {
+                    notification.remove();
+                });
+            }
 
             function updateCartCount() {
                 $.get('/Cart/GetCartItemCount', function(count) {
